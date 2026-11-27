@@ -126,20 +126,11 @@ def _prefix_quote(content: str) -> str:
 
 def _render_list(block: ListBlock, flavour: str) -> str:
     separator = "\n" if block.tight else "\n\n"
-    items = [
-        _render_list_item(item, flavour, block.ordered, block.start + index, block.tight)
-        for index, item in enumerate(block.items)
-    ]
+    items = [_render_list_item(item, flavour, block.ordered, block.start + index, block.tight) for index, item in enumerate(block.items)]
     return separator.join(items)
 
 
-def _render_list_item(
-    item: ListItem,
-    flavour: str,
-    ordered: bool,
-    number: int,
-    tight: bool,
-) -> str:
+def _render_list_item(item: ListItem, flavour: str, ordered: bool, number: int, tight: bool) -> str:
     if ordered:
         marker = f"{number}. "
         indent = len(marker)
@@ -179,24 +170,17 @@ def _item_pieces(item: ListItem, flavour: str) -> list[str]:
 
 
 def _render_html_table(block: Table, flavour: str) -> str:
-    header = "\n".join(
-        f"<th>{_escape_html(_render_cell_html(cell, flavour))}</th>" for cell in block.header
-    )
+    header = "\n".join(f"<th>{_escape_html(_render_cell_html(cell, flavour))}</th>" for cell in block.header)
     rows = []
     for row in block.rows:
-        cells = "\n".join(
-            f"<td>{_escape_html(_render_cell_html(cell, flavour))}</td>" for cell in row
-        )
+        cells = "\n".join(f"<td>{_escape_html(_render_cell_html(cell, flavour))}</td>" for cell in row)
         rows.append(f"<tr>\n{cells}\n</tr>")
     body = "\n".join(rows)
     return f"<table>\n<thead>\n<tr>\n{header}\n</tr>\n</thead>\n<tbody>\n{body}\n</tbody>\n</table>"
 
 
 def _render_pipe_table(block: Table, flavour: str) -> str:
-    alignments = [
-        block.alignments[index] if index < len(block.alignments) else "none"
-        for index in range(len(block.header))
-    ]
+    alignments = [block.alignments[index] if index < len(block.alignments) else "none" for index in range(len(block.header))]
     separator = "| " + " | ".join(_alignment_marker(align) for align in alignments) + " |"
     lines = [_pipe_row(block.header, flavour), separator]
     lines.extend(_pipe_row(row, flavour) for row in block.rows)
@@ -231,22 +215,11 @@ def _render_cell_html(cell: list[Inline], flavour: str) -> str:
     return _render_inlines(cell, flavour, at_line_start=False, escape_html_chars=False)
 
 
-def _render_inlines(
-    inlines: list[Inline],
-    flavour: str,
-    *,
-    at_line_start: bool,
-    escape_html_chars: bool = True,
-) -> str:
+def _render_inlines(inlines: list[Inline], flavour: str, *, at_line_start: bool, escape_html_chars: bool = True) -> str:
     parts: list[str] = []
     line_start = at_line_start
     for node in inlines:
-        part = _render_inline(
-            node,
-            flavour,
-            at_line_start=line_start,
-            escape_html_chars=escape_html_chars,
-        )
+        part = _render_inline(node, flavour, at_line_start=line_start, escape_html_chars=escape_html_chars)
         parts.append(part)
         if part.endswith("\n"):
             line_start = True
@@ -255,19 +228,9 @@ def _render_inlines(
     return "".join(parts)
 
 
-def _render_inline(
-    node: Inline,
-    flavour: str,
-    *,
-    at_line_start: bool,
-    escape_html_chars: bool = True,
-) -> str:
+def _render_inline(node: Inline, flavour: str, *, at_line_start: bool, escape_html_chars: bool = True) -> str:
     if isinstance(node, Text):
-        return _escape_text(
-            node.text,
-            at_line_start=at_line_start,
-            escape_html_chars=escape_html_chars,
-        )
+        return _escape_text(node.text, at_line_start=at_line_start, escape_html_chars=escape_html_chars)
     if isinstance(node, SoftBreak):
         return " "
     if isinstance(node, HardBreak):
@@ -310,20 +273,10 @@ def _render_inline(
 
 def _wrapped_inlines(inlines: list[Inline], flavour: str, escape_html_chars: bool) -> str:
     """Render inlines that sit after a marker this writer just emitted."""
-    return _render_inlines(
-        inlines,
-        flavour,
-        at_line_start=False,
-        escape_html_chars=escape_html_chars,
-    )
+    return _render_inlines(inlines, flavour, at_line_start=False, escape_html_chars=escape_html_chars)
 
 
-def _escape_text(
-    text: str,
-    *,
-    at_line_start: bool = False,
-    escape_html_chars: bool = True,
-) -> str:
+def _escape_text(text: str, *, at_line_start: bool = False, escape_html_chars: bool = True) -> str:
     always = _MARKDOWN_ESCAPES if escape_html_chars else _TEXT_ESCAPES
     result: list[str] = []
     line_start = at_line_start
@@ -400,10 +353,7 @@ def _render_link(node: Link, flavour: str, *, escape_html_chars: bool) -> str:
 def _render_wikilink(node: Wikilink, flavour: str, *, escape_html_chars: bool) -> str:
     if flavour == "obsidian":
         return _native_embed(node.target, node.heading, node.label, embed=False)
-    label = _escape_text(
-        _fallback_label(node.target, node.label),
-        escape_html_chars=escape_html_chars,
-    )
+    label = _escape_text(_fallback_label(node.target, node.label), escape_html_chars=escape_html_chars)
     destination = _fallback_destination(node.target, node.heading, image=False)
     return f"[{label}]({destination})"
 
@@ -413,16 +363,10 @@ def _render_embed(node: Embed, flavour: str, *, escape_html_chars: bool) -> str:
     if flavour == "obsidian":
         return _native_embed(node.target, node.heading, node.label, embed=True)
     if image:
-        alt = _escape_text(
-            _image_alt(node.target, node.label),
-            escape_html_chars=escape_html_chars,
-        )
+        alt = _escape_text(_image_alt(node.target, node.label), escape_html_chars=escape_html_chars)
         destination = _fallback_destination(node.target, node.heading, image=True)
         return f"![{alt}]({destination})"
-    label = _escape_text(
-        _fallback_label(node.target, node.label),
-        escape_html_chars=escape_html_chars,
-    )
+    label = _escape_text(_fallback_label(node.target, node.label), escape_html_chars=escape_html_chars)
     destination = _fallback_destination(node.target, node.heading, image=False)
     return f"[{label}]({destination})"
 

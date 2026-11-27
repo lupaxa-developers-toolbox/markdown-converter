@@ -11,9 +11,7 @@ from lupaxa.markdown_converter.cli import main
 from lupaxa.markdown_converter.version import get_version
 
 
-def test_stdin_writes_stdout(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_stdin_writes_stdout(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.setattr("sys.stdin", io.StringIO("# Title\n"))
     code = main(["--from", "commonmark", "--to", "commonmark", "-"])
     captured = capsys.readouterr()

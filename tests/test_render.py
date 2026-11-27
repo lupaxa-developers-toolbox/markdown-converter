@@ -43,10 +43,7 @@ def test_commonmark_heading_paragraph_and_break() -> None:
 
 
 def test_emphasis_and_code_fence() -> None:
-    document = _doc(
-        Paragraph([Text("say "), Em([Text("hi")]), Text(" and "), Strong([Text("go")])]),
-        CodeBlock("py", "print(1)\n"),
-    )
+    document = _doc(Paragraph([Text("say "), Em([Text("hi")]), Text(" and "), Strong([Text("go")])]), CodeBlock("py", "print(1)\n"))
     assert render(document, "commonmark") == "say *hi* and **go**\n\n```py\nprint(1)\n```\n"
 
 

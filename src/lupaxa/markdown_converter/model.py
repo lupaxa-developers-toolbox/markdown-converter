@@ -150,19 +150,4 @@ class Highlight:
 
 
 Block = Heading | Paragraph | CodeBlock | Quote | ListBlock | Table | ThematicBreak | HtmlBlock
-Inline = (
-    Text
-    | Em
-    | Strong
-    | CodeSpan
-    | Link
-    | Image
-    | HardBreak
-    | SoftBreak
-    | HtmlInline
-    | Strike
-    | Autolink
-    | Wikilink
-    | Embed
-    | Highlight
-)
+Inline = Text | Em | Strong | CodeSpan | Link | Image | HardBreak | SoftBreak | HtmlInline | Strike | Autolink | Wikilink | Embed | Highlight

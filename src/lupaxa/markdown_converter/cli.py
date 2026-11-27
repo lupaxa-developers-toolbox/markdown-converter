@@ -30,36 +30,11 @@ class _InputError(Exception):
 
 
 def _build_parser() -> _Parser:
-    parser = _Parser(
-        prog="markdown-converter",
-        description="Convert a Markdown document between CommonMark, GitHub, and Obsidian.",
-    )
-    parser.add_argument(
-        "--from",
-        required=True,
-        dest="source",
-        metavar="FLAVOUR",
-        help="source flavour: commonmark, github, or obsidian",
-    )
-    parser.add_argument(
-        "--to",
-        required=True,
-        dest="target",
-        metavar="FLAVOUR",
-        help="target flavour: commonmark, github, or obsidian",
-    )
-    parser.add_argument(
-        "file",
-        nargs="?",
-        metavar="FILE",
-        help="input path; omit or pass - to read stdin",
-    )
-    parser.add_argument(
-        "-o",
-        "--output",
-        metavar="PATH",
-        help="output path; omit to write stdout",
-    )
+    parser = _Parser(prog="markdown-converter", description="Convert a Markdown document between CommonMark, GitHub, and Obsidian.")
+    parser.add_argument("--from", required=True, dest="source", metavar="FLAVOUR", help="source flavour: commonmark, github, or obsidian")
+    parser.add_argument("--to", required=True, dest="target", metavar="FLAVOUR", help="target flavour: commonmark, github, or obsidian")
+    parser.add_argument("file", nargs="?", metavar="FILE", help="input path; omit or pass - to read stdin")
+    parser.add_argument("-o", "--output", metavar="PATH", help="output path; omit to write stdout")
     parser.add_argument("--version", action="version", version=get_version())
     return parser
 

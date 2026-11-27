@@ -5,16 +5,7 @@ from __future__ import annotations
 import pytest
 
 from lupaxa.markdown_converter import MarkdownConverter, MarkdownConverterError
-from lupaxa.markdown_converter.model import (
-    CodeSpan,
-    Heading,
-    ListBlock,
-    ListItem,
-    Paragraph,
-    Quote,
-    Text,
-    Wikilink,
-)
+from lupaxa.markdown_converter.model import CodeSpan, Heading, ListBlock, ListItem, Paragraph, Quote, Text, Wikilink
 from lupaxa.markdown_converter.parse import parse_body
 
 
@@ -78,10 +69,7 @@ def test_obsidian_wikilink_to_github() -> None:
 
 def test_github_table_survives_obsidian_and_falls_back_for_commonmark() -> None:
     source = "| A | B |\n| --- | ---: |\n| 1 | 2 |\n"
-    assert (
-        MarkdownConverter(source, flavour="github").to_obsidian()
-        == "| A | B |\n| --- | ---: |\n| 1 | 2 |\n"
-    )
+    assert MarkdownConverter(source, flavour="github").to_obsidian() == "| A | B |\n| --- | ---: |\n| 1 | 2 |\n"
     common = MarkdownConverter(source, flavour="github").to_commonmark()
     assert common.startswith("<table>\n")
     assert "| A |" not in common
@@ -121,14 +109,8 @@ def test_unknown_flavour_and_non_string() -> None:
 
 def test_strike_and_bare_url_fall_back() -> None:
     source = "~~old~~ and https://example.com\n"
-    assert (
-        MarkdownConverter(source, flavour="github").to_commonmark()
-        == "<del>old</del> and <https://example.com>\n"
-    )
-    assert (
-        MarkdownConverter(source, flavour="github").to_obsidian()
-        == "~~old~~ and https://example.com\n"
-    )
+    assert MarkdownConverter(source, flavour="github").to_commonmark() == "<del>old</del> and <https://example.com>\n"
+    assert MarkdownConverter(source, flavour="github").to_obsidian() == "~~old~~ and https://example.com\n"
 
 
 def test_highlight_and_callout_fall_back() -> None:
@@ -168,10 +150,7 @@ def test_hard_break_and_quote_and_image() -> None:
 
 def test_reference_link_is_written_inline() -> None:
     source = "See [ref].\n\n[ref]: https://example.com/ref\n"
-    assert (
-        MarkdownConverter(source, flavour="commonmark").to_commonmark()
-        == "See [ref](https://example.com/ref).\n"
-    )
+    assert MarkdownConverter(source, flavour="commonmark").to_commonmark() == "See [ref](https://example.com/ref).\n"
 
 
 def test_raw_html_is_preserved() -> None:
@@ -244,10 +223,7 @@ def test_code_span_with_a_backtick_round_trips() -> None:
 
 
 def test_escaped_markers_stay_paragraphs() -> None:
-    cases = (
-        ("\\- not a list\n", "- not a list"),
-        ("\\# not a heading\n", "# not a heading"),
-    )
+    cases = (("\\- not a list\n", "- not a list"), ("\\# not a heading\n", "# not a heading"))
     for source, plain in cases:
         text = _render_same(source, "commonmark")
         assert not text.startswith(("-", "+", ">", "#"))

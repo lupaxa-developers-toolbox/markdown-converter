@@ -46,11 +46,7 @@ _EMAIL_RE = re.compile(
     r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+"
 )
 _URL_TRAILING = ".,;:!?"
-_TASK_PREFIXES: tuple[tuple[str, bool], ...] = (
-    ("[ ] ", False),
-    ("[x] ", True),
-    ("[X] ", True),
-)
+_TASK_PREFIXES: tuple[tuple[str, bool], ...] = (("[ ] ", False), ("[x] ", True), ("[X] ", True))
 
 
 def parse_body(body: str, flavour: str) -> list[Block]:
@@ -146,9 +142,7 @@ class _Parser:
                 captured_start = True
             items.append(self._list_item())
         self._skip(close)
-        tight = all(
-            len(item.blocks) == 1 and isinstance(item.blocks[0], Paragraph) for item in items
-        )
+        tight = all(len(item.blocks) == 1 and isinstance(item.blocks[0], Paragraph) for item in items)
         return ListBlock(ordered, start, tight, items)
 
     def _list_item(self) -> ListItem:
@@ -308,13 +302,7 @@ def _read_inlines(tokens: list[Token], flavour: str, *, in_link: bool) -> list[I
                 result.append(Autolink(_joined_text(inner), bare=False))
             else:
                 title = token.attrs.get("title")
-                result.append(
-                    Link(
-                        _attr_str(token, "href"),
-                        title if isinstance(title, str) else None,
-                        _read_inlines(inner, flavour, in_link=True),
-                    )
-                )
+                result.append(Link(_attr_str(token, "href"), title if isinstance(title, str) else None, _read_inlines(inner, flavour, in_link=True)))
         elif kind in {"wikilink", "embed"}:
             result.append(_wiki(token.content, embed=kind == "embed"))
             index += 1
@@ -323,9 +311,7 @@ def _read_inlines(tokens: list[Token], flavour: str, *, in_link: bool) -> list[I
     return result
 
 
-def _until(
-    tokens: list[Token], open_index: int, open_kind: str, close_kind: str
-) -> tuple[list[Token], int]:
+def _until(tokens: list[Token], open_index: int, open_kind: str, close_kind: str) -> tuple[list[Token], int]:
     depth = 1
     index = open_index + 1
     start = index
@@ -374,9 +360,7 @@ def _split_bare(text: str) -> list[Inline]:
     while pos < len(text):
         url_match = _URL_RE.search(text, pos)
         email_match = _EMAIL_RE.search(text, pos)
-        url_first = url_match is not None and (
-            email_match is None or url_match.start() <= email_match.start()
-        )
+        url_first = url_match is not None and (email_match is None or url_match.start() <= email_match.start())
         match = url_match if url_first else email_match
         if match is None:
             pieces.append(Text(text[pos:]))

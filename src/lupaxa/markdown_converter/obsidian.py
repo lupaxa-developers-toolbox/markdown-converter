@@ -55,16 +55,7 @@ def _highlight(state: StateInline, silent: bool) -> bool:
     while index < length:
         token = state.push("text", "", 0)
         token.content = "=="
-        state.delimiters.append(
-            Delimiter(
-                marker=ord("="),
-                length=0,
-                token=len(state.tokens) - 1,
-                end=-1,
-                open=scanned.can_open,
-                close=scanned.can_close,
-            )
-        )
+        state.delimiters.append(Delimiter(marker=ord("="), length=0, token=len(state.tokens) - 1, end=-1, open=scanned.can_open, close=scanned.can_close))
         index += 2
 
     state.pos += scanned.length
@@ -105,11 +96,7 @@ def _pair_marks(state: StateInline, delimiters: list[Delimiter]) -> None:
         closer.content = ""
 
         previous = end.token - 1
-        if (
-            previous >= 0
-            and state.tokens[previous].type == "text"
-            and state.tokens[previous].content == "="
-        ):
+        if previous >= 0 and state.tokens[previous].type == "text" and state.tokens[previous].content == "=":
             lone_markers.append(previous)
         index += 1
 
@@ -120,7 +107,4 @@ def _pair_marks(state: StateInline, delimiters: list[Delimiter]) -> None:
             shift_to += 1
         shift_to -= 1
         if start_at != shift_to:
-            state.tokens[shift_to], state.tokens[start_at] = (
-                state.tokens[start_at],
-                state.tokens[shift_to],
-            )
+            state.tokens[shift_to], state.tokens[start_at] = (state.tokens[start_at], state.tokens[shift_to])
